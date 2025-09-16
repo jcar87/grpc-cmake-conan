@@ -1,22 +1,22 @@
 cmake_minimum_required(VERSION 3.15)
 project(test_package LANGUAGES CXX)
 
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 find_package(protobuf CONFIG REQUIRED)
-find_package(gRPC CONFIG REQUIRED)
+find_package(gRPC  REQUIRED)
 
-message("DYLD_LIBRARY_PATH from CMake: $ENV{DYLD_LIBRARY_PATH}")
+#use RPATH instead of RUNPATH on Linux with GCC
+add_link_options($<$<CXX_COMPILER_ID:GNU>:-Wl,--disable-new-dtags>)
 
-add_executable(${PROJECT_NAME} test_package.cpp helloworld.proto)
-target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_14)  # grpc 1.47.0 requires c++14
-target_link_libraries(${PROJECT_NAME}
-    PRIVATE
-        protobuf::libprotobuf
-        $<IF:$<TARGET_EXISTS:gRPC::grpc++_unsecure>,gRPC::grpc++_unsecure,gRPC::grpc++>
-)
-target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
+
+add_executable(test_package test_package.cpp helloworld.proto)
+target_link_libraries(test_package gRPC::grpc++)
+target_include_directories(test_package PRIVATE ${CMAKE_CURRENT_BINARY_DIR})
 if(TEST_ACTUAL_SERVER)
-    target_compile_definitions(${PROJECT_NAME} PRIVATE -DTEST_ACTUAL_SERVER)
+    target_compile_definitions(test_package PRIVATE -DTEST_ACTUAL_SERVER)
 endif()
 protobuf_generate(
     TARGET ${PROJECT_NAME}
