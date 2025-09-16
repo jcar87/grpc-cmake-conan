@@ -14,9 +14,6 @@ class TestPackageConan(ConanFile):
         self.tool_requires("protobuf/5.27.0")
 
     def generate(self):
-        tc = CMakeToolchain(self)
-        tc.generate()
-
         deps = CMakeDeps(self)
         deps.generate()
 
